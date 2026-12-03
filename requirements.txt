@@ -17,6 +17,7 @@ opencv-python-headless>=4.8.0
 pydicom>=2.4.0
 grad-cam>=1.4.8
 torchxrayvision>=1.5.0
+matplotlib>=3.7.0
 
 # Backend Web Framework & API
 fastapi>=0.104.0
@@ -39,4 +40,3 @@ pytest>=7.4.0
 httpx>=0.25.0
 streamlit>=1.28.0
 reportlab>=4.0.0
-

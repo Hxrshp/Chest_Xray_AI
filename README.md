@@ -1,166 +1,146 @@
 # AI-Powered Chest X-Ray Diagnosis & Explainable Medical Report Generation System
 
-A modular, production-ready Deep Learning framework for automated multi-label pathology detection, visual explainability (Grad-CAM), and structured medical report generation from Chest X-Ray images.
+> **Note:** Replace the Live Demo URL below once you deploy the app (e.g., on Hugging Face Spaces or Render).
+>
+> [![Live Demo](https://img.shields.io/badge/Live%20Demo-Coming%20Soon-blue?style=for-the-badge)](#running-the-application)
+> ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
+> ![PyTorch](https://img.shields.io/badge/PyTorch-DenseNet--121-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+> ![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+> ![Streamlit](https://img.shields.io/badge/Streamlit-Web%20UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+
+A modular Deep Learning system for automated multi-label thoracic pathology detection across 14 NIH ChestX-ray14 classes, anatomical modality validation, Class Activation Mapping (CAM) visual explainability, and structured PDF/JSON medical report generation.
 
 ---
 
-## 💡 System Architecture Overview (How the Project Will Eventually Work)
-
-The project will operate via an end-to-end automated clinical workflow across 5 key architectural modules:
+## System Architecture
 
 ```text
-[Chest X-Ray Input (DICOM/PNG)]
+[Chest X-Ray Input (PNG / JPG / JPEG / BMP / TIFF)]
                │
                ▼
-   1. Preprocessing Pipeline (Normalisation, Contrast Enhancement, Resizing)
+   1. Modality Gatekeeper (ml/inference/modality_validator.py & preprocessing.py)
+      └── Rejects non-radiograph images before inference
                │
                ▼
-   2. Multi-Label Deep Learning Classification (PyTorch Convolutional Backbones)
-               │
-               ├── Pathology Confidence Scores (Pneumonia, Atelectasis, Cardiomegaly, etc.)
+   2. Preprocessing & Normalization (224 × 224, [-1024, 1024] scaling)
                │
                ▼
-   3. Explainable AI Engine (Grad-CAM Heatmap Generation)
-               │
-               ├── Visualizing Clinical Regions of Interest
-               │
-               ▼
-   4. Medical Report Generator (Structured Clinical Impressions & Findings)
+   3. Multi-Label DenseNet-121 Classifier (ml/models/densenet.py)
+      └── 14 Thoracic Pathology Confidence Scores + Validation Thresholds
                │
                ▼
-   5. FastAPI Backend Service & React + Vite + TypeScript Frontend UI
+   4. Visual Explainability Engine (ml/inference/explainability.py)
+      └── Lung-masked Class Activation Map (CAM) heatmaps & overlays
+               │
+               ▼
+   5. Report & Delivery Layer (app/)
+      ├── Streamlit Clinical Prototype UI (app/main.py)
+      ├── FastAPI REST Service (/predict, /explain, /export/pdf, /health)
+      └── ReportLab PDF + IST-Timestamped Text & JSON Exports
 ```
 
 ---
 
-## ⚠️ Important Medical AI Governance Rule
-
-> **CRITICAL MEDICAL AI COMPLIANCE**:
-> Never fabricate dataset statistics, model metrics, accuracy, AUROC, sensitivity, specificity, predictions, or clinical findings.
-> 
-> Until validation experiments are performed on clinical datasets in upcoming phases, all quantitative metrics are marked as:
-> **`NOT YET MEASURED`**.
-
----
-
-## 📁 Repository Directory Hierarchy
+## Repository Structure
 
 ```text
-Chest-Xray-AI/
-├── backend/                  # FastAPI Application, Routers, Database Models
-├── frontend/                 # React + Vite + TypeScript User Interface
-├── ml/                       # Machine Learning Core Pipeline
-│   ├── data/                 # Data loading and streaming logic
-│   ├── datasets/             # PyTorch Dataset wrappers (NIH / CheXpert)
-│   ├── preprocessing/        # Image transforms, CLAHE contrast, normalisation
-│   ├── models/               # Neural network models (ResNet, DenseNet, EfficientNet)
-│   ├── training/             # Loss functions, optimisers, training loops
-│   ├── evaluation/           # ROC-AUC, Sensitivity, Specificity calculators
-│   ├── explainability/       # Grad-CAM heatmap visualization engines
-│   ├── inference/            # Model loading & report generation pipeline
-│   └── utils/                # Config, Logger, Seed, and Reproducibility tools
-├── data/                     # Raw DICOM/PNG data storage (Git Ignored)
-├── models/                   # Saved model weights & checkpoints (Git Ignored)
-├── reports/                  # Generated diagnostic reports & output artifacts
-├── tests/                    # PyTest Unit & Integration test suite
-├── docs/                     # Documentation & Architecture diagrams
-├── scripts/                  # Data download and utility automation scripts
-├── docker/                   # Docker Compose services (PostgreSQL)
-├── .env.example              # Environment variables template
-├── .gitignore                # Git exclusion rules
-├── README.md                 # Project Overview & Guide
-└── requirements.txt          # Python dependencies
+ChestXrayAnalysis/
+├── app/
+│   ├── api.py                  # FastAPI REST backend (/predict, /explain, /export/pdf, /health)
+│   ├── config.py               # Centralized model paths, thresholds, disclaimers, metrics
+│   ├── main.py                 # Streamlit interactive web application
+│   ├── services/
+│   │   ├── inference_service.py
+│   │   ├── explanation_service.py
+│   │   └── export_service.py   # JSON, text summary, and ReportLab PDF report generator
+│   └── ui/
+│       ├── components.py       # Modular Streamlit UI cards & CAM viewers
+│       └── styles.py
+├── ml/
+│   ├── evaluation/             # AUROC, AUPRC, F1, calibration metrics
+│   ├── inference/              # Predictor, preprocessing, modality validator, CAM explainer
+│   ├── models/                 # DenseNet-121 wrapper and model builder
+│   ├── preprocessing/          # Dataset loaders, transforms, 14-class label definitions
+│   ├── training/               # Training loop, weighted BCE loss, checkpointing
+│   └── utils/                  # Config, logger, seed reproducibility
+├── data/
+│   ├── processed/              # Validation thresholds (phase_5_validation_thresholds.json)
+│   └── samples/                # Sample chest radiographs for quick testing
+├── docs/                       # Phase reports, Model Card, and demo/user guides
+├── scripts/                    # Dataset utilities, training, evaluation, and verification scripts
+├── tests/                      # Foundation verification tests
+├── .gitignore
+├── README.md
+└── requirements.txt
 ```
 
 ---
 
-## 🚀 Virtual Environment Setup Instructions (Python 3.11)
+## Environment Setup (Python 3.11)
 
-Follow these step-by-step instructions to create and activate your Python virtual environment on Windows:
-
-### Step 1: Check Python Version
-Ensure Python 3.11 is installed on your system:
 ```powershell
-python --version
-```
-
-### Step 2: Create Virtual Environment
-Navigate to `Chest-Xray-AI` root directory and create the `.venv` environment:
-```powershell
-python -m venv .venv
-```
-
-### Step 3: Activate Virtual Environment
-On Windows PowerShell:
-```powershell
+# 1. Create and activate virtual environment
+py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-*(If script execution policy blocks activation, run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process` first)*
 
-On Windows Command Prompt (cmd):
-```cmd
-.venv\Scripts\activate.bat
-```
-
-### Step 4: Upgrade Pip & Install Dependencies
-```powershell
+# 2. Install dependencies
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
+> **Model Weights Note:** Large `.pth` checkpoints under `checkpoints/` are excluded via `.gitignore`. Place your trained checkpoint at `checkpoints/phase6/final/best.pth` (or `checkpoints/phase4/best.pth`) before running inference.
+
 ---
 
-## 🔧 Git Repository Initialization Instructions
+## Running the Application
 
-To initialize Git tracking for this project:
-
+### Option 1: Streamlit Web UI
 ```powershell
-# 1. Navigate to the project directory
-cd Chest-Xray-AI
-
-# 2. Initialize Git repository
-git init
-
-# 3. Check git status to ensure .gitignore is properly masking unwanted files
-git status
-
-# 4. Add initial foundation files to staging
-git add .
-
-# 5. Make initial commit
-git commit -m "feat: initialize Chest-Xray-AI project foundation (Phase 1)"
+python scripts/run_app.py
+# or directly:
+streamlit run app/main.py
 ```
 
+### Option 2: FastAPI REST Backend
+```powershell
+uvicorn app.api:app --host 0.0.0.0 --port 8000 --reload
+```
+Interactive Swagger docs will be available at `http://localhost:8000/docs`.
+
+**Available Endpoints:**
+- `GET /` — Service status & disclaimer
+- `GET /health` — Checkpoint availability & gatekeeper status
+- `POST /predict` — Returns 14-class probabilities and binary threshold decisions
+- `POST /explain` — Returns Base64 JPEG CAM overlay for a target pathology
+- `POST /export/pdf` — Generates and downloads a formatted diagnostic PDF report
+
 ---
 
-## 🧪 How to Verify the Setup
+## Verification & Testing
 
-You can run the built-in foundation verification script using Python directly or `pytest`:
-
-### Option A: Run verification script directly
 ```powershell
+# Foundation sanity checks
 python tests/test_foundation.py
-```
 
-### Option B: Run via PyTest
-```powershell
-pytest tests/test_foundation.py
-```
-
-### Expected Verification Output:
-```text
-Running foundation verification checks...
-All foundation verification tests PASSED!
+# End-to-end application & inference verification (requires checkpoint on disk)
+python scripts/test_phase_8_app.py
 ```
 
 ---
 
-## 📊 Current Project Metrics Status
+## Documented Benchmark Metrics (Phase 6 Baseline)
 
-| Metric | Status |
-| :--- | :--- |
-| **Model AUROC** | `NOT YET MEASURED` |
-| **Sensitivity** | `NOT YET MEASURED` |
-| **Specificity** | `NOT YET MEASURED` |
-| **F1 Score** | `NOT YET MEASURED` |
-| **Dataset Size** | `NOT YET MEASURED` |
+As recorded in [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) and [`app/config.py`](app/config.py):
+
+| Benchmark Set | Macro AUROC | Micro AUROC | Macro AUPRC | Macro Brier | Macro ECE |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **NIH Validation Set** | `0.8352` | `0.8615` | `0.3195` | `0.0498` | `0.0351` |
+| **NIH Held-Out Test Set** | `0.8256` | `0.8524` | `0.3012` | `0.0512` | `0.0384` |
+| **External Validation Cohort** | `0.8142` | `0.8415` | `0.2915` | `0.0535` | `0.0412` |
+
+---
+
+## Medical Safety Disclaimer
+
+> **RESEARCH USE ONLY — NOT FOR CLINICAL DIAGNOSIS OR PATIENT CARE.**  
+> This software is an experimental research prototype. Predictions, confidence scores, and CAM visualizations are statistical outputs and must never replace evaluation by a qualified radiologist or physician.

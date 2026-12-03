@@ -41,7 +41,7 @@ GRADCAM_DISCLAIMER = (
 MODEL_METRICS = {
     "architecture": "DenseNet-121",
     "parameters": "6,968,206",
-    "input_resolution": "320 x 320",
+    "input_resolution": "224 x 224",
     "selected_experiment": "exp_008_capped_weights",
     "val_macro_auroc": "0.8352",
     "test_macro_auroc": "0.8256",

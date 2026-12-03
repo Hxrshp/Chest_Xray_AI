@@ -50,14 +50,14 @@ def render_uploaded_image_preview(pil_img: Image.Image, filename: str):
         st.write(f"**Filename**: `{filename}`")
         st.write(f"**Original Resolution**: `{pil_img.width} × {pil_img.height}` pixels")
         st.write(f"**Image Mode**: `{pil_img.mode}`")
-        st.write(f"**Target Model Resolution**: `320 × 320` pixels (ImageNet Standardized)")
+        st.write(f"**Target Model Resolution**: `224 × 224` pixels (Radiograph Intensity Normalized)")
         
         with st.expander("🔍 Automated Preprocessing Pipeline Checklist", expanded=False):
             st.markdown(r"""
             - [x] Input File Validation & Integrity Check
             - [x] Color Space Standardization (L/RGB/RGBA $\rightarrow$ 3-Channel RGB)
-            - [x] Resolution Scaling ($320 \times 320$ Bilinear Interpolation)
-            - [x] ImageNet Standard Normalization ($\mu=[0.485, 0.456, 0.406], \sigma=[0.229, 0.224, 0.225]$)
+            - [x] Resolution Scaling ($224 \times 224$ Bilinear Interpolation)
+            - [x] Radiograph Intensity Scaling ($[0, 255] \rightarrow [-1024, 1024]$)
             - [x] PyTorch Tensor Conversion & Device Allocation
             """)
 

@@ -8,3 +8,18 @@ data/samples/output_*
 checkpoints/
 *.pth
 .streamlit/
+
+# Local study handbooks, Phase 1 academic reports, and generator scripts
+Phase1_Documentation/
+Chest_Xray_AI_Complete_Master_Exam_Defense_Guide.pdf
+Chest_Xray_AI_Complete_Technical_Handbook.pdf
+docs/CHEST_XRAY_AI_COMPLETE_TECHNICAL_HANDBOOK.md
+docs/Chest_Xray_AI_Complete_Master_Exam_Defense_Guide.pdf
+docs/Chest_Xray_AI_Complete_Technical_Handbook.pdf
+scripts/generate_complete_master_exam_handbook.py
+scripts/generate_comprehensive_37page_report.py
+scripts/generate_handbook_pdf.py
+scripts/generate_phase1_report_docx.py
+scripts/generate_phase1_report_pdf.py
+scripts/generate_report_diagrams.py
+scripts/verify_phase1_documentation.py
